@@ -20,34 +20,51 @@ const getRemaining = (deadline, initialSeconds) => {
 };
 
 const ExamTimer = ({ deadline, initialSeconds, onExpire }) => {
-  const [remaining, setRemaining] = useState(() => getRemaining(deadline, initialSeconds));
+  const [remaining, setRemaining] = useState(() => Math.max(0, Math.floor(Number(initialSeconds) || 0)));
+  const remainingRef = useRef(remaining);
   const onExpireRef = useRef(onExpire);
   const expiredRef = useRef(false);
+  const configRef = useRef(null);
 
   useEffect(() => {
     onExpireRef.current = onExpire;
   }, [onExpire]);
 
   useEffect(() => {
-    expiredRef.current = false;
-    setRemaining(getRemaining(deadline, initialSeconds));
+    const config = `${deadline ?? ""}|${initialSeconds ?? ""}`;
+    if (configRef.current !== config) {
+      configRef.current = config;
+      expiredRef.current = false;
+    }
 
-    const update = () => {
-      setRemaining((current) => {
-        const next = deadline
-          ? getRemaining(deadline, initialSeconds)
-          : Math.max(0, current - 1);
-
-        if (next === 0 && !expiredRef.current) {
-          expiredRef.current = true;
-          onExpireRef.current?.();
-        }
-        return next;
-      });
+    const syncInitialValue = () => {
+      const initial = getRemaining(deadline, initialSeconds);
+      remainingRef.current = initial;
+      setRemaining(initial);
+      if (initial === 0 && !expiredRef.current) {
+        expiredRef.current = true;
+        onExpireRef.current?.();
+      }
     };
 
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
+    const tick = () => {
+      const next = deadline
+        ? getRemaining(deadline, initialSeconds)
+        : Math.max(0, remainingRef.current - 1);
+      remainingRef.current = next;
+      setRemaining(next);
+      if (next === 0 && !expiredRef.current) {
+        expiredRef.current = true;
+        onExpireRef.current?.();
+      }
+    };
+
+    const initialTimer = window.setTimeout(syncInitialValue, 0);
+    const timer = window.setInterval(tick, 1000);
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.clearInterval(timer);
+    };
   }, [deadline, initialSeconds]);
 
   return (
