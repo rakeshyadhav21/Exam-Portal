@@ -1,11 +1,12 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children, authApi, initialUser = null }) {
   const [user, setUser] = useState(initialUser);
-  // Keep access tokens in memory. Refresh credentials should be held in secure,
-  // httpOnly cookies by the server rather than persisted in browser storage.
+  // Keep access tokens in memory. Refresh credentials belong in secure,
+  // httpOnly cookies managed by the server.
   const [accessToken, setAccessToken] = useState(null);
   const [loading, setLoading] = useState(
     !initialUser && typeof authApi?.getCurrentUser === "function",
@@ -23,7 +24,6 @@ export function AuthProvider({ children, authApi, initialUser = null }) {
       };
     }
 
-    setLoading(true);
     bootstrapRef.current.promise
       .then((result) => {
         if (!active) return;
