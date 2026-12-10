@@ -29,13 +29,17 @@ const ResetPassword = ({ onResetPassword, loading = false }) => {
       setError("Passwords do not match.");
       return;
     }
-    if (!onResetPassword) {
-      setError("Connect the password reset handler to enable this action.");
+    if (typeof onResetPassword !== "function") {
+      setError("Password reset is not configured yet.");
       return;
     }
-    await onResetPassword({ token, password: values.password });
-    setSuccess(true);
-    setError("");
+    try {
+      await onResetPassword({ token, password: values.password });
+      setSuccess(true);
+      setError("");
+    } catch (err) {
+      setError(err.message || "Unable to reset your password. The link may have expired.");
+    }
   };
 
   return (
@@ -46,35 +50,13 @@ const ResetPassword = ({ onResetPassword, loading = false }) => {
     >
       {success ? (
         <div className="text-center">
-          <p className="text-sm text-emerald-700">Your password reset request was completed.</p>
+          <p role="status" className="text-sm text-emerald-700">Your password was reset successfully.</p>
           <Link to="/login" className="mt-5 inline-flex text-sm font-semibold text-blue-600 hover:text-blue-700">Continue to sign in</Link>
         </div>
       ) : (
-        <AuthForm
-          values={values}
-          onChange={updateValue}
-          onSubmit={handleSubmit}
-          loading={loading}
-          submitLabel="Update password"
-        >
-          <PasswordInput
-            name="password"
-            label="New password"
-            placeholder="At least 8 characters"
-            autoComplete="new-password"
-            required
-            value={values.password}
-            onChange={(event) => updateValue("password", event.target.value)}
-          />
-          <PasswordInput
-            name="confirmPassword"
-            label="Confirm new password"
-            placeholder="Re-enter your password"
-            autoComplete="new-password"
-            required
-            value={values.confirmPassword}
-            onChange={(event) => updateValue("confirmPassword", event.target.value)}
-          />
+        <AuthForm values={values} onChange={updateValue} onSubmit={handleSubmit} loading={loading} submitLabel="Update password">
+          <PasswordInput name="password" label="New password" placeholder="At least 8 characters" autoComplete="new-password" required value={values.password} onChange={(event) => updateValue("password", event.target.value)} />
+          <PasswordInput name="confirmPassword" label="Confirm new password" placeholder="Re-enter your password" autoComplete="new-password" required value={values.confirmPassword} onChange={(event) => updateValue("confirmPassword", event.target.value)} />
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         </AuthForm>
       )}

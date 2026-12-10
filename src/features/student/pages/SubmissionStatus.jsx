@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, Clock3, FileCheck2 } from "lucide-react";
 import StudentPageShell from "../components/StudentPageShell";

@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 const ExamContext = createContext(null);
 
@@ -6,46 +7,57 @@ export function ExamProvider({ children }) {
   const [activeExam, setActiveExam] = useState(null);
   const [remainingSeconds, setRemainingSeconds] = useState(null);
   const [examStatus, setExamStatus] = useState("idle"); // idle | instructions | in-progress | submitted
+  const remainingRef = useRef(null);
 
   useEffect(() => {
-    if (examStatus !== "in-progress" || remainingSeconds === null) return undefined;
+    if (examStatus !== "in-progress" || remainingRef.current === null) return undefined;
+
     const timerId = window.setInterval(() => {
-      setRemainingSeconds(current => {
-        if (current === null || current <= 1) {
-          window.clearInterval(timerId);
-          return 0;
-        }
-        return current - 1;
-      });
+      const next = Math.max(0, remainingRef.current - 1);
+      remainingRef.current = next;
+      setRemainingSeconds(next);
+      if (next === 0) {
+        window.clearInterval(timerId);
+        setExamStatus("submitted");
+      }
     }, 1000);
-    return () => window.clearInterval(timerId);
-  }, [examStatus, remainingSeconds === null]);
 
-  useEffect(() => {
-    if (examStatus === "in-progress" && remainingSeconds === 0) {
-      setExamStatus("submitted");
-    }
-  }, [examStatus, remainingSeconds]);
+    return () => window.clearInterval(timerId);
+  }, [examStatus]);
 
   const loadExam = useCallback((exam) => {
     setActiveExam(exam);
+    remainingRef.current = null;
     setRemainingSeconds(null);
     setExamStatus("instructions");
   }, []);
 
   const startExam = useCallback((durationInMinutes) => {
-    const seconds = Math.max(0, Math.floor(Number(durationInMinutes) * 60));
+    const minutes = Number(durationInMinutes);
+    if (!Number.isFinite(minutes) || minutes <= 0) {
+      throw new Error("Exam duration must be a positive number of minutes.");
+    }
+    const seconds = Math.floor(minutes * 60);
+    remainingRef.current = seconds;
     setRemainingSeconds(seconds);
-    setExamStatus(seconds > 0 ? "in-progress" : "submitted");
+    setExamStatus("in-progress");
   }, []);
 
   const setTimeRemaining = useCallback((seconds) => {
-    setRemainingSeconds(Math.max(0, Math.floor(Number(seconds))));
+    const value = Number(seconds);
+    if (!Number.isFinite(value) || value < 0) {
+      throw new Error("Remaining time must be a non-negative number of seconds.");
+    }
+    const next = Math.floor(value);
+    remainingRef.current = next;
+    setRemainingSeconds(next);
+    if (next === 0) setExamStatus("submitted");
   }, []);
 
   const submitExam = useCallback(() => setExamStatus("submitted"), []);
   const clearExam = useCallback(() => {
     setActiveExam(null);
+    remainingRef.current = null;
     setRemainingSeconds(null);
     setExamStatus("idle");
   }, []);

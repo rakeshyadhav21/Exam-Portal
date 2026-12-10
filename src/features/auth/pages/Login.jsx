@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
 import AuthForm from "../components/AuthForm";
 import PasswordInput from "../components/PasswordInput";
@@ -7,6 +7,7 @@ import PasswordInput from "../components/PasswordInput";
 const Login = ({ onLogin, loading = false }) => {
   const [values, setValues] = useState({ email: "", password: "", rememberMe: true });
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const updateValue = (name, value) => {
     setValues((current) => ({ ...current, [name]: value }));
@@ -18,11 +19,18 @@ const Login = ({ onLogin, loading = false }) => {
       setError("Enter your email address and password.");
       return;
     }
-    if (!onLogin) {
-      setError("Connect the login handler to enable sign in.");
+    if (typeof onLogin !== "function") {
+      setError("Sign in is not configured yet.");
       return;
     }
-    await onLogin(formValues);
+    try {
+      const result = await onLogin(formValues);
+      const role = String(result?.user?.role || "").toLowerCase().replaceAll(" ", "_");
+      const destination = role === "admin" ? "/admin" : ["examiner", "instructor"].includes(role) ? "/examiner" : "/student";
+      navigate(destination, { replace: true });
+    } catch (err) {
+      setError(err.message || "Unable to sign in. Check your credentials and try again.");
+    }
   };
 
   return (

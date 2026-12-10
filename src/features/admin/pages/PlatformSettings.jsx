@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Settings, Save, Globe, Lock, Bell } from "lucide-react";
+import { Save, Globe, Lock, Bell } from "lucide-react";
 export default function PlatformSettings({ onSave = () => {} }) {
   const [form, setForm] = useState({
     name: "CodeArena",

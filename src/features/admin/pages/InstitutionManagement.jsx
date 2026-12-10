@@ -23,7 +23,7 @@ export default function InstitutionManagement({
   onInstitutionSelect = () => {},
 }) {
   const [q, setQ] = useState("");
-  const [rows, setRows] = useState(seed);
+  const [rows] = useState(seed);
   const data = rows.filter((r) =>
     r.join(" ").toLowerCase().includes(q.toLowerCase()),
   );

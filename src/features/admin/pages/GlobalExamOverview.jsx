@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ClipboardList, Search, CalendarDays } from "lucide-react";
+import { Search, CalendarDays } from "lucide-react";
 const exams = [
   {
     title: "Data Structures Assessment",

@@ -4,7 +4,7 @@ import { MailCheck } from "lucide-react";
 import AuthLayout from "../components/AuthLayout";
 import AuthForm from "../components/AuthForm";
 
-const ForgotPassword = ({ onRequestReset, loading = false }) => {
+const ForgotPassword = ({ onSubmit, loading = false }) => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
@@ -14,13 +14,17 @@ const ForgotPassword = ({ onRequestReset, loading = false }) => {
       setError("Enter the email address associated with your account.");
       return;
     }
-    if (!onRequestReset) {
-      setError("Connect the password reset handler to enable this action.");
+    if (typeof onSubmit !== "function") {
+      setError("Password reset is not configured yet.");
       return;
     }
-    await onRequestReset({ email });
-    setSent(true);
-    setError("");
+    try {
+      await onSubmit({ email: email.trim() });
+      setSent(true);
+      setError("");
+    } catch (err) {
+      setError(err.message || "Unable to send reset instructions. Please try again.");
+    }
   };
 
   return (

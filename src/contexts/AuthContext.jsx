@@ -1,20 +1,54 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children, authApi, initialUser = null }) {
   const [user, setUser] = useState(initialUser);
-  // Keep access tokens in memory. Avoid localStorage for session credentials.
+  // Keep access tokens in memory. Refresh credentials belong in secure,
+  // httpOnly cookies managed by the server.
   const [accessToken, setAccessToken] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(
+    !initialUser && typeof authApi?.getCurrentUser === "function",
+  );
+  const bootstrapRef = useRef({ api: null, promise: null });
+
+  useEffect(() => {
+    if (initialUser || typeof authApi?.getCurrentUser !== "function") return undefined;
+
+    let active = true;
+    if (bootstrapRef.current.api !== authApi || !bootstrapRef.current.promise) {
+      bootstrapRef.current = {
+        api: authApi,
+        promise: Promise.resolve().then(() => authApi.getCurrentUser()),
+      };
+    }
+
+    bootstrapRef.current.promise
+      .then((result) => {
+        if (!active) return;
+        setUser(result?.user ?? result ?? null);
+        setAccessToken(result?.accessToken ?? authApi.getAccessToken?.() ?? null);
+      })
+      .catch(() => {
+        if (!active) return;
+        setUser(null);
+        setAccessToken(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [authApi, initialUser]);
 
   const login = useCallback(async (credentials) => {
     if (!authApi?.login) throw new Error("AuthProvider requires authApi.login().");
     setLoading(true);
     try {
       const result = await authApi.login(credentials);
-      setUser(result.user);
-      setAccessToken(result.accessToken ?? null);
+      setUser(result?.user ?? null);
+      setAccessToken(result?.accessToken ?? authApi.getAccessToken?.() ?? null);
       return result;
     } finally {
       setLoading(false);
@@ -46,6 +80,7 @@ export function AuthProvider({ children, authApi, initialUser = null }) {
     try {
       const result = await authApi.getCurrentUser({ accessToken });
       setUser(result?.user ?? result ?? null);
+      setAccessToken(result?.accessToken ?? authApi.getAccessToken?.() ?? accessToken);
       return result;
     } catch (error) {
       setUser(null);
