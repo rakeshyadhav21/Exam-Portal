@@ -7,7 +7,9 @@ export function AuthProvider({ children, authApi, initialUser = null }) {
   // Keep access tokens in memory. Refresh credentials should be held in secure,
   // httpOnly cookies by the server rather than persisted in browser storage.
   const [accessToken, setAccessToken] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(
+    !initialUser && typeof authApi?.getCurrentUser === "function",
+  );
   const bootstrapRef = useRef({ api: null, promise: null });
 
   useEffect(() => {
