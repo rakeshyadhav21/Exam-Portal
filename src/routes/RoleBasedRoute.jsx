@@ -1,7 +1,10 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../hooks/useAppContext";
 
-const normalizeRole = (role = "") => role.toLowerCase().replaceAll(" ", "_");
+const normalizeRole = (role = "") => {
+  const normalized = String(role).trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return normalized === "instructor" ? "examiner" : normalized;
+};
 
 export default function RoleBasedRoute({ allowedRoles = [] }) {
   const { user } = useAuth();
