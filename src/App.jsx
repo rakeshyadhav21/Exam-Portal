@@ -53,18 +53,18 @@ function LandingPage() {
 }
 
 function AuthenticatedApp() {
-  const { login, register, loading } = useAuth();
+  const { login, register, loading, user } = useAuth();
   return (
     <Routes>
       <Route path="/" element={<PublicLayout><LandingPage /></PublicLayout>} />
       <Route path="/login" element={<Login onLogin={login} loading={loading} />} />
       <Route path="/register" element={<Register onRegister={register} loading={loading} />} />
-      <Route path="/forgot-password" element={<ForgotPassword onSubmit={authService.forgotPassword} />} />
-      <Route path="/reset-password" element={<ResetPassword onSubmit={authService.resetPassword} />} />
+      <Route path="/forgot-password" element={<ForgotPassword onSubmit={authService.forgotPassword} loading={loading} />} />
+      <Route path="/reset-password" element={<ResetPassword onResetPassword={authService.resetPassword} loading={loading} />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<RoleBasedRoute allowedRoles={["student"]} />}>
-          <Route path="/student" element={<StudentDashboard />} />
+          <Route path="/student" element={<StudentDashboard user={user} />} />
           <Route path="/student/exams" element={<AvailableExams />} />
           <Route path="/student/exams/:examId/instructions" element={<ExamInstructions />} />
           <Route path="/student/exam-room" element={<ExamRoom />} />
@@ -78,7 +78,7 @@ function AuthenticatedApp() {
         </Route>
 
         <Route element={<RoleBasedRoute allowedRoles={["examiner", "admin"]} />}>
-          <Route path="/examiner" element={<ExaminerDashboard />} />
+          <Route path="/examiner" element={<ExaminerDashboard user={user} />} />
           <Route path="/examiner/exams" element={<ExamList />} />
           <Route path="/examiner/exams/create" element={<ExamBuilder />} />
           <Route path="/examiner/exams/:examId/preview" element={<ExamPreview />} />
@@ -111,7 +111,9 @@ function AuthenticatedApp() {
 }
 
 export default function App() {
-  return <AppProviders authApi={authService}>
-    <BrowserRouter><AuthenticatedApp /></BrowserRouter>
-  </AppProviders>;
+  return (
+    <AppProviders authApi={authService}>
+      <BrowserRouter><AuthenticatedApp /></BrowserRouter>
+    </AppProviders>
+  );
 }
