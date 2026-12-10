@@ -1,154 +1,117 @@
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AppProviders from "./contexts/AppProviders";
 import { useAuth } from "./hooks/useAppContext";
-
-const navigation = [
-  { label: "Dashboard", path: "/dashboard" },
-  { label: "Student Portal", path: "/student" },
-  { label: "Examiner Portal", path: "/examiner" },
-  { label: "Admin Portal", path: "/admin" },
-];
-
-function AppShell({ children }) {
-  const location = useLocation();
-  const { user, isAuthenticated, logout } = useAuth();
-
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link to="/" className="text-xl font-extrabold tracking-tight text-indigo-600">
-            CodeArena<span className="text-slate-900">.</span>
-          </Link>
-          <nav className="flex flex-wrap items-center gap-1">
-            {navigation.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  location.pathname.startsWith(item.path)
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex items-center gap-3">
-            {isAuthenticated ? (
-              <>
-                <span className="hidden text-sm text-slate-600 sm:inline">
-                  {user?.name || user?.email || "Signed in"}
-                </span>
-                <button
-                  onClick={logout}
-                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <Link
-                to="/login"
-                className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-              >
-                Sign in
-              </Link>
-            )}
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
-    </div>
-  );
-}
+import ProtectedRoute from "./routes/ProtectedRoute";
+import RoleBasedRoute from "./routes/RoleBasedRoute";
+import PublicLayout from "./components/layout/PublicLayout";
+import Login from "./features/auth/pages/Login";
+import Register from "./features/auth/pages/Register";
+import ForgotPassword from "./features/auth/pages/ForgotPassword";
+import ResetPassword from "./features/auth/pages/ResetPassword";
+import StudentDashboard from "./features/student/pages/StudentDashboard";
+import AvailableExams from "./features/student/pages/AvailableExams";
+import ExamInstructions from "./features/student/pages/ExamInstructions";
+import ExamRoom from "./features/student/pages/ExamRoom";
+import CodingWorkspace from "./features/student/pages/CodingWorkspace";
+import SubmissionStatus from "./features/student/pages/SubmissionStatus";
+import StudentResults from "./features/student/pages/StudentResults";
+import ExamHistory from "./features/student/pages/ExamHistory";
+import StudentProfile from "./features/student/pages/StudentProfile";
+import Practice from "./features/student/pages/Practice";
+import ExaminerDashboard from "./features/examiner/pages/ExaminerDashboard";
+import ExamList from "./features/examiner/pages/ExamList";
+import ExamBuilder from "./features/examiner/pages/ExamBuilder";
+import ExamPreview from "./features/examiner/pages/ExamPreview";
+import QuestionBank from "./features/examiner/pages/QuestionBank";
+import QuestionEditor from "./features/examiner/pages/QuestionEditor";
+import TestCaseEditor from "./features/examiner/pages/TestCaseEditor";
+import CandidateAssignment from "./features/examiner/pages/CandidateAssignment";
+import LiveMonitoring from "./features/examiner/pages/LiveMonitoring";
+import ManualGrading from "./features/examiner/pages/ManualGrading";
+import ExaminerAnalytics from "./features/examiner/pages/ExaminerAnalytics";
+import AdminDashboard from "./features/admin/pages/AdminDashboard";
+import UserManagement from "./features/admin/pages/UserManagement";
+import RoleManagement from "./features/admin/pages/RoleManagement";
+import InstitutionManagement from "./features/admin/pages/InstitutionManagement";
+import GroupManagement from "./features/admin/pages/GroupManagement";
+import GlobalExamOverview from "./features/admin/pages/GlobalExamOverview";
+import LanguageSettings from "./features/admin/pages/LanguageSettings";
+import PlatformSettings from "./features/admin/pages/PlatformSettings";
+import AuditLogs from "./features/admin/pages/AuditLogs";
+import SystemHealth from "./features/admin/pages/SystemHealth";
+import { authService } from "./services/authService";
 
 function LandingPage() {
   return (
-    <div className="grid min-h-[65vh] items-center gap-10 lg:grid-cols-2">
-      <div>
-        <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">
-          Online examination and coding platform
-        </p>
-        <h1 className="mt-4 max-w-2xl text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">
-          Assess skills. Track progress. Build confidence.
-        </h1>
-        <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
-          CodeArena brings assessments, coding challenges and performance insights
-          together in one place.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/login" className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700">
-            Get started
-          </Link>
-          <Link to="/dashboard" className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-            Open dashboard
-          </Link>
-        </div>
-      </div>
-      <div className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-8 shadow-sm">
-        <div className="rounded-2xl bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-slate-700">Assessment overview</span>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Ready</span>
-          </div>
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            {[["Assessments","24"],["Candidates","1,280"],["Completion","86%"],["Avg. score","78%"]].map(([label,value]) => (
-              <div key={label} className="rounded-xl bg-slate-50 p-4">
-                <p className="text-xs text-slate-500">{label}</p>
-                <p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full w-[86%] rounded-full bg-indigo-600" />
-          </div>
-          <p className="mt-2 text-xs text-slate-500">Illustrative preview data</p>
-        </div>
-      </div>
+    <div className="mx-auto max-w-6xl px-6 py-20">
+      <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">Online examination and coding platform</p>
+      <h1 className="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight text-slate-950 sm:text-6xl">Assess skills. Track progress. Build confidence.</h1>
+      <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Create assessments, take timed exams, solve coding problems and review performance in one place.</p>
+      <div className="mt-8 flex gap-3"><a className="rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white" href="/login">Sign in</a><a className="rounded-xl border px-5 py-3 font-semibold" href="/register">Create account</a></div>
     </div>
   );
 }
 
-function ModulePlaceholder({ title, description }) {
+function AuthenticatedApp() {
+  const { login, register, loading } = useAuth();
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-8">
-      <p className="text-sm font-semibold text-indigo-600">CodeArena workspace</p>
-      <h1 className="mt-2 text-2xl font-bold text-slate-900">{title}</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{description}</p>
-      <p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
-        This route is a starter placeholder. Import the corresponding page component
-        from its feature ZIP here after extracting the modules into <code>src/features/</code>.
-      </p>
-    </section>
+    <Routes>
+      <Route path="/" element={<PublicLayout><LandingPage /></PublicLayout>} />
+      <Route path="/login" element={<Login onLogin={login} loading={loading} />} />
+      <Route path="/register" element={<Register onRegister={register} loading={loading} />} />
+      <Route path="/forgot-password" element={<ForgotPassword onSubmit={authService.forgotPassword} />} />
+      <Route path="/reset-password" element={<ResetPassword onSubmit={authService.resetPassword} />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<RoleBasedRoute allowedRoles={["student"]} />}>
+          <Route path="/student" element={<StudentDashboard />} />
+          <Route path="/student/exams" element={<AvailableExams />} />
+          <Route path="/student/exams/:examId/instructions" element={<ExamInstructions />} />
+          <Route path="/student/exam-room" element={<ExamRoom />} />
+          <Route path="/student/attempts/:attemptId" element={<ExamRoom />} />
+          <Route path="/student/workspace" element={<CodingWorkspace />} />
+          <Route path="/student/submission-status" element={<SubmissionStatus />} />
+          <Route path="/student/results/:resultId" element={<StudentResults />} />
+          <Route path="/student/history" element={<ExamHistory />} />
+          <Route path="/student/profile" element={<StudentProfile />} />
+          <Route path="/student/practice" element={<Practice />} />
+        </Route>
+
+        <Route element={<RoleBasedRoute allowedRoles={["examiner", "admin"]} />}>
+          <Route path="/examiner" element={<ExaminerDashboard />} />
+          <Route path="/examiner/exams" element={<ExamList />} />
+          <Route path="/examiner/exams/create" element={<ExamBuilder />} />
+          <Route path="/examiner/exams/:examId/preview" element={<ExamPreview />} />
+          <Route path="/examiner/questions" element={<QuestionBank />} />
+          <Route path="/examiner/questions/create" element={<QuestionEditor />} />
+          <Route path="/examiner/questions/:questionId/edit" element={<QuestionEditor />} />
+          <Route path="/examiner/questions/:questionId/test-cases" element={<TestCaseEditor />} />
+          <Route path="/examiner/candidates" element={<CandidateAssignment />} />
+          <Route path="/examiner/monitoring" element={<LiveMonitoring />} />
+          <Route path="/examiner/grading" element={<ManualGrading />} />
+          <Route path="/examiner/analytics" element={<ExaminerAnalytics />} />
+        </Route>
+
+        <Route element={<RoleBasedRoute allowedRoles={["admin"]} />}>
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/users" element={<UserManagement />} />
+          <Route path="/admin/roles" element={<RoleManagement />} />
+          <Route path="/admin/institutions" element={<InstitutionManagement />} />
+          <Route path="/admin/groups" element={<GroupManagement />} />
+          <Route path="/admin/exams" element={<GlobalExamOverview />} />
+          <Route path="/admin/languages" element={<LanguageSettings />} />
+          <Route path="/admin/settings" element={<PlatformSettings />} />
+          <Route path="/admin/audit-logs" element={<AuditLogs />} />
+          <Route path="/admin/system-health" element={<SystemHealth />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 
-function AppRoutes() {
-  return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/dashboard" element={<ModulePlaceholder title="Dashboard" description="Choose a workspace from the navigation." />} />
-        <Route path="/login" element={<ModulePlaceholder title="Login" description="Connect the Login page from the Auth module." />} />
-        <Route path="/register" element={<ModulePlaceholder title="Register" description="Connect the Register page from the Auth module." />} />
-        <Route path="/student/*" element={<ModulePlaceholder title="Student Portal" description="Student assessments, coding workspace, results and profile." />} />
-        <Route path="/examiner/*" element={<ModulePlaceholder title="Examiner Portal" description="Exam creation, question bank, grading and analytics." />} />
-        <Route path="/admin/*" element={<ModulePlaceholder title="Admin Portal" description="Platform users, institutions, roles, settings and audit logs." />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AppShell>
-  );
-}
-
-// Replace the optional authApi with your real API adapter when backend endpoints are ready.
 export default function App() {
-  return (
-    <AppProviders>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
-    </AppProviders>
-  );
+  return <AppProviders authApi={authService}>
+    <BrowserRouter><AuthenticatedApp /></BrowserRouter>
+  </AppProviders>;
 }
