@@ -14,17 +14,30 @@ const StudentProfile = ({ profile, onSave }) => {
     course: "B.Tech",
     graduationYear: "2026",
   });
-  const [saved, setSaved] = useState(false);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const update = (name, value) => {
     setValues((current) => ({ ...current, [name]: value }));
-    setSaved(false);
+    setMessage("");
   };
 
   const submit = async (event) => {
     event.preventDefault();
-    await onSave?.(values);
-    setSaved(true);
+    if (typeof onSave !== "function") {
+      setMessage("Profile saving is not connected. No changes were saved.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      await onSave(values);
+      setMessage("Profile saved successfully.");
+    } catch (error) {
+      setMessage(error.message || "Unable to save your profile. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -37,10 +50,10 @@ const StudentProfile = ({ profile, onSave }) => {
             ["institution", "Institution"], ["department", "Department"], ["course", "Course"],
             ["graduationYear", "Graduation year"],
           ].map(([name, label]) => (
-            <Input key={name} name={name} label={label} value={values[name]} onChange={(event) => update(name, event.target.value)} disabled={name === "email" || name === "candidateId"}/>
+            <Input key={name} name={name} label={label} value={values[name] ?? ""} onChange={(event) => update(name, event.target.value)} disabled={name === "email" || name === "candidateId"}/>
           ))}
         </div>
-        <div className="mt-6 flex items-center gap-3"><Button type="submit">Save changes</Button>{saved && <span role="status" className="text-sm text-emerald-600">Profile saved.</span>}</div>
+        <div className="mt-6 flex items-center gap-3"><Button type="submit" loading={busy} disabled={busy}>Save changes</Button>{message && <span role="status" className="text-sm text-slate-600">{message}</span>}</div>
       </form>
     </StudentPageShell>
   );
