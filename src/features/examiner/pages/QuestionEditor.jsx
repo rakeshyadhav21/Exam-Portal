@@ -1,0 +1,27 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import ExaminerPageShell from "../components/ExaminerPageShell";
+import QuestionForm from "../components/QuestionForm";
+import Button from "../../../components/common/Button";
+
+const QuestionEditor = ({ initialQuestion, onSave }) => {
+  const navigate = useNavigate();
+  const [values, setValues] = useState(initialQuestion || { title: "", statement: "", type: "single", marks: "1", difficulty: "medium", tags: "" });
+  const [message, setMessage] = useState("");
+
+  const save = async () => {
+    if (!values.title.trim() || !values.statement.trim()) { setMessage("Question title and statement are required."); return; }
+    await onSave?.(values);
+    setMessage("Question save request submitted.");
+  };
+
+  return <ExaminerPageShell title={initialQuestion ? "Edit question" : "Create question"} subtitle="Add question content and classification details.">
+    <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-6">
+      <QuestionForm values={values} onChange={setValues}/>
+      {message && <p role="status" className="mt-4 text-sm text-blue-700">{message}</p>}
+      <div className="mt-6 flex justify-between"><Button variant="outline" onClick={() => navigate("/examiner/questions")}>Cancel</Button><Button onClick={save}>Save question</Button></div>
+    </div>
+  </ExaminerPageShell>;
+};
+
+export default QuestionEditor;
