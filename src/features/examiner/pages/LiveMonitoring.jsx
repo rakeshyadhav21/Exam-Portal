@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Radio, RefreshCw } from "lucide-react";
 import ExaminerPageShell from "../components/ExaminerPageShell";
 import CandidateTable from "../components/CandidateTable";
-import Badge from "../../../components/common/Badge";
 import Button from "../../../components/common/Button";
 
 const demo = [
