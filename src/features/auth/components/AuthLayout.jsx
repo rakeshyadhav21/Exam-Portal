@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import AuthHeader from "./AuthHeader";
 
 const AuthLayout = ({
