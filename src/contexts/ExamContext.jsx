@@ -8,9 +8,10 @@ export function ExamProvider({ children }) {
   const [examStatus, setExamStatus] = useState("idle"); // idle | instructions | in-progress | submitted
 
   useEffect(() => {
-    if (examStatus !== "in-progress" || remainingSeconds === null) return undefined;
+    if (examStatus !== "in-progress" || remainingSeconds === null || remainingSeconds <= 0) return undefined;
+
     const timerId = window.setInterval(() => {
-      setRemainingSeconds(current => {
+      setRemainingSeconds((current) => {
         if (current === null || current <= 1) {
           window.clearInterval(timerId);
           return 0;
@@ -18,6 +19,7 @@ export function ExamProvider({ children }) {
         return current - 1;
       });
     }, 1000);
+
     return () => window.clearInterval(timerId);
   }, [examStatus, remainingSeconds === null]);
 
@@ -34,13 +36,21 @@ export function ExamProvider({ children }) {
   }, []);
 
   const startExam = useCallback((durationInMinutes) => {
-    const seconds = Math.max(0, Math.floor(Number(durationInMinutes) * 60));
+    const minutes = Number(durationInMinutes);
+    if (!Number.isFinite(minutes) || minutes <= 0) {
+      throw new Error("Exam duration must be a positive number of minutes.");
+    }
+    const seconds = Math.floor(minutes * 60);
     setRemainingSeconds(seconds);
-    setExamStatus(seconds > 0 ? "in-progress" : "submitted");
+    setExamStatus("in-progress");
   }, []);
 
   const setTimeRemaining = useCallback((seconds) => {
-    setRemainingSeconds(Math.max(0, Math.floor(Number(seconds))));
+    const value = Number(seconds);
+    if (!Number.isFinite(value) || value < 0) {
+      throw new Error("Remaining time must be a non-negative number of seconds.");
+    }
+    setRemainingSeconds(Math.floor(value));
   }, []);
 
   const submitExam = useCallback(() => setExamStatus("submitted"), []);
