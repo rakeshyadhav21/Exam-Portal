@@ -82,6 +82,7 @@ function AuthenticatedApp() {
           <Route path="/examiner/exams" element={<ExamList />} />
           <Route path="/examiner/exams/create" element={<ExamBuilder />} />
           <Route path="/examiner/exams/:examId/preview" element={<ExamPreview />} />
+          <Route path="/examiner/exams/:examId/edit" element={<ExamBuilder />} />
           <Route path="/examiner/questions" element={<QuestionBank />} />
           <Route path="/examiner/questions/create" element={<QuestionEditor />} />
           <Route path="/examiner/questions/:questionId/edit" element={<QuestionEditor />} />
