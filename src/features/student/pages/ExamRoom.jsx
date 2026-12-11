@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, Send } from "lucide-react";
 import ExamTimer from "../components/ExamTimer";
@@ -25,7 +25,7 @@ const ExamRoom = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState(() => initialAnswers ?? {});
   const [marked, setMarked] = useState([]);
-  const [submitting, setSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);\n  const pendingSaves = useRef(new Set());
   const [submitError, setSubmitError] = useState("");
 
   const safeQuestions = Array.isArray(questions) ? questions : [];
