@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";\nimport { useNavigate } from "react-router-dom";
 import { Search, RefreshCw } from "lucide-react";
 import StudentPageShell from "../components/StudentPageShell";
 import ExamCard from "../components/ExamCard";
@@ -26,7 +26,7 @@ const normalizeExam = (exam) => ({
   date: exam.startAt ?? exam.scheduledAt ?? exam.date ?? "",
 });
 
-const AvailableExams = ({ exams: suppliedExams, onExamAction }) => {
+const AvailableExams = ({ exams: suppliedExams, onExamAction }) => {\n  const navigate = useNavigate();
   const [remoteExams, setRemoteExams] = useState([]);
   const [loading, setLoading] = useState(!Array.isArray(suppliedExams));
   const [error, setError] = useState("");
@@ -68,7 +68,7 @@ const AvailableExams = ({ exams: suppliedExams, onExamAction }) => {
       </div>
       {loading ? <p role="status" className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Loading exams…</p>
         : error ? <div className="rounded-xl border border-red-200 bg-red-50 p-5"><p role="alert" className="text-sm text-red-700">{error}</p><Button className="mt-3" size="sm" onClick={loadExams}>Try again</Button></div>
-        : filtered.length ? <div className="grid gap-4 xl:grid-cols-2">{filtered.map((exam) => <ExamCard key={exam.id} exam={exam} onAction={(item) => onExamAction?.(item)}/>)}</div>
+        : filtered.length ? <div className="grid gap-4 xl:grid-cols-2">{filtered.map((exam) => <ExamCard key={exam.id} exam={exam} onAction={(item) => onExamAction ? onExamAction(item) : navigate(`/student/exams/${item.id ?? item._id}/instructions`)}/>)}</div>
         : <EmptyState icon={Search} title="No exams found" description="There are no matching assessments. Try changing your search or filter."/>}
     </StudentPageShell>
   );

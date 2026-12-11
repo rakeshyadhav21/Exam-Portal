@@ -10,7 +10,7 @@ import ForgotPassword from "./features/auth/pages/ForgotPassword";
 import ResetPassword from "./features/auth/pages/ResetPassword";
 import StudentDashboard from "./features/student/pages/StudentDashboard";
 import AvailableExams from "./features/student/pages/AvailableExams";
-import ExamInstructions from "./features/student/pages/ExamInstructions";
+import { ExamInstructionsRoute, StudentAttemptRoute } from "./features/student/pages/StudentExamRoutes";
 import ExamRoom from "./features/student/pages/ExamRoom";
 import CodingWorkspace from "./features/student/pages/CodingWorkspace";
 import SubmissionStatus from "./features/student/pages/SubmissionStatus";
@@ -66,9 +66,9 @@ function AuthenticatedApp() {
         <Route element={<RoleBasedRoute allowedRoles={["student"]} />}>
           <Route path="/student" element={<StudentDashboard user={user} />} />
           <Route path="/student/exams" element={<AvailableExams />} />
-          <Route path="/student/exams/:examId/instructions" element={<ExamInstructions />} />
-          <Route path="/student/exam-room" element={<ExamRoom />} />
-          <Route path="/student/attempts/:attemptId" element={<ExamRoom />} />
+          <Route path="/student/exams/:examId/instructions" element={<ExamInstructionsRoute />} />
+          <Route path="/student/exam-room" element={<Navigate to="/student/exams" replace />} />
+          <Route path="/student/attempts/:attemptId" element={<StudentAttemptRoute />} />
           <Route path="/student/workspace" element={<CodingWorkspace />} />
           <Route path="/student/submission-status" element={<SubmissionStatus />} />
           <Route path="/student/results/:resultId" element={<StudentResults />} />
