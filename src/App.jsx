@@ -67,7 +67,7 @@ function AuthenticatedApp() {
           <Route path="/student" element={<StudentDashboard user={user} />} />
           <Route path="/student/exams" element={<AvailableExams />} />
           <Route path="/student/exams/:examId/instructions" element={<ExamInstructionsRoute />} />
-          <Route path="/student/exam-room" element={<ExamRoom />} />
+          <Route path="/student/exam-room" element={<Navigate to="/student/exams" replace />} />
           <Route path="/student/attempts/:attemptId" element={<StudentAttemptRoute />} />
           <Route path="/student/workspace" element={<CodingWorkspace />} />
           <Route path="/student/submission-status" element={<SubmissionStatus />} />
