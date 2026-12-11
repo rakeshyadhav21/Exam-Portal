@@ -5,7 +5,15 @@ import ExamRoom from "./ExamRoom";
 import { examService } from "../../../services/examService";
 import { attemptService } from "../../../services/attemptService";
 
-const unwrap = (payload) => payload?.data ?? payload?.attempt ?? payload?.exam ?? payload?.result ?? payload;
+const unwrap = (payload) => {
+  let value = payload;
+  for (let depth = 0; depth < 4 && value && typeof value === "object" && !Array.isArray(value); depth += 1) {
+    const nested = value.data ?? value.attempt ?? value.exam ?? value.result;
+    if (!nested || nested === value) break;
+    value = nested;
+  }
+  return value;
+};
 
 const normalizeOption = (option, index) => typeof option === "string"
   ? { id: String(index), text: option }
