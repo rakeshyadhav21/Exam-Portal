@@ -71,7 +71,7 @@ export function StudentAttemptRoute() {
   if (error) return <div role="alert" className="m-6 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{error}</div>;
   if (!attempt) return <p role="status" className="m-6 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">Loading your attempt…</p>;
 
-  const questions = (attempt.questions ?? attempt.exam?.questions ?? []).map(normalizeQuestion);
+  const questions = (attempt.questions ?? attempt.exam?.questions ?? []).map(normalizeQuestion);\n  const answerRecords = attempt.answers ?? attempt.responses ?? {};\n  const initialAnswers = Array.isArray(answerRecords)\n    ? Object.fromEntries(answerRecords.map((item) => [String(item.questionId ?? item.question ?? item.id), item.response ?? item.value ?? item.answer ?? ""]))\n    : Object.fromEntries(Object.entries(answerRecords).map(([id, item]) => [id, item?.response ?? item?.value ?? item?.answer ?? item]));
   const deadline = attempt.deadline ?? attempt.endsAt ?? attempt.expiresAt ?? attempt.endAt;
   const title = attempt.exam?.title ?? attempt.examTitle ?? "Assessment in progress";
   return (
